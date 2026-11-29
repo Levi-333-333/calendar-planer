@@ -22,5 +22,13 @@
         "title": "День рождения кошки разработчика",
         "priority": "High",
         "is_reminded": false
+    },
+    {
+        "id": "9ee2d3b6-0d89-4f6a-ad8c-33bea5f2f33c",
+        "date": "2026:11:30",
+        "time": "02:38",
+        "title": "test",
+        "priority": "Medium",
+        "is_reminded": false
     }
 ]

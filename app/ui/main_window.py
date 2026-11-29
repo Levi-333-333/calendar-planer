@@ -1,8 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 from tkcalendar import Calendar
 import datetime
-from app.core import Storage
+from app.core import Storage, Reminder
 from .dialogs import EventDialog
 
 class App(tk.Tk):
@@ -16,6 +17,7 @@ class App(tk.Tk):
         self.calendar = None
         self.events_list = Storage.load_events()
         self.selected_date = None
+        self.reminder = Reminder(self.events_list, self.on_remind)
 
         self.context_menu = self.init_context_menu()
         self.create_events_list()
@@ -120,8 +122,8 @@ class App(tk.Tk):
             self.context_menu.grab_release()
 
     def create_events_list(self):
-        colums = ("time", "title", "priority")
-        self.tree = ttk.Treeview(self, columns=colums, show="headings", selectmode="browse")
+        columns = ("time", "title", "priority")
+        self.tree = ttk.Treeview(self, columns=columns, show="headings", selectmode="browse")
 
         self.tree.heading("time", text="Время")
         self.tree.heading("title", text="Название")
@@ -183,6 +185,9 @@ class App(tk.Tk):
             self.current_year += 1
         self.draw_window()
 
+    def on_remind(self, event: dict):
+        messagebox.showinfo("Напоминание", f"Не забудьте про событие {event["title"]} в {event["time"]}!")
+
     def on_event_save(self, new_data, old_data):
         if old_data is None:
             self.events_list.append(new_data)
@@ -191,6 +196,7 @@ class App(tk.Tk):
             self.events_list[index] = new_data
 
         Storage.save_events(self.events_list)
+        self.reminder.add_event(new_data)
         self.draw_window()
 
     def add_event(self):

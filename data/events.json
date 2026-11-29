@@ -6,5 +6,21 @@
         "title": "ДР АНДРЮХИ",
         "priority": "High",
         "is_reminded": false
+    },
+    {
+        "id": "09c59a4d-9b6e-459c-a2bc-967b8e49936c",
+        "date": "2026:11:02",
+        "time": "12:00",
+        "title": "yyy",
+        "priority": "High",
+        "is_reminded": false
+    },
+    {
+        "id": "7f48dac6-06f1-4d33-8562-475502f13196",
+        "date": "2026:12:21",
+        "time": "12:00",
+        "title": "День рождения кошки разработчика",
+        "priority": "High",
+        "is_reminded": false
     }
 ]

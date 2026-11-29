@@ -52,6 +52,8 @@ class App(tk.Tk):
         print(f"DEBUG: Привязано событий к {bound_count} ярлыкам")
         # -----------------------------------------------
 
+        self.colloring_events()
+
         prev_month_button = tk.Button(self, text="<", command=self.prev_month)
         next_month_button = tk.Button(self, text=">", command=self.next_month)
 
@@ -153,6 +155,19 @@ class App(tk.Tk):
         for e in events_on_day:
             self.tree.insert("", tk.END, values=(e["time"], e["title"], e["priority"]))
         print("DEBUG: Дерево заполнено")
+
+    def colloring_events(self):
+        print("DEBUG: Вызвана colloring_events")
+        self.calendar.tag_config("has_event", background="#ADD8E6", foreground="#000000") # Временно, пока не сделаю разные цвета
+
+        events_days = set(e["date"] for e in self.events_list)
+
+        try:
+            for date_str in events_days:
+                date_obj = datetime.datetime.strptime(date_str, "%Y:%m:%d").date()
+                self.calendar.calevent_create(date_obj, "", tags="has_event")
+        except ValueError:
+            print("DEBUG: Не удалось распарсить дату:", date_str)
 
     def prev_month(self):
         self.current_month -= 1

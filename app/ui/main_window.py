@@ -18,6 +18,7 @@ class App(tk.Tk):
         self.selected_date = None
 
         self.context_menu = self.init_context_menu()
+        self.create_events_list()
         self.draw_window()
 
     def draw_window(self):
@@ -39,7 +40,7 @@ class App(tk.Tk):
         self.calendar._l_year.pack_forget()
         self.calendar._r_year.pack_forget()
 
-        self.calendar.bind("<<CalendarSelected>>", self.draw_events_list)
+        self.calendar.bind("<<CalendarSelected>>", self.update_events_list)
 
         # --- Привязка к каждому дню через _calendar ---
         print(f"DEBUG: _calendar содержит {len(self.calendar._calendar)} строк")
@@ -53,6 +54,8 @@ class App(tk.Tk):
 
         prev_month_button = tk.Button(self, text="<", command=self.prev_month)
         next_month_button = tk.Button(self, text=">", command=self.next_month)
+
+        self.clear_tree()
 
         prev_month_button.grid(row=0, column=1, padx=5, pady=5)
         self.calendar.grid(row=0, column=2, rowspan=5, columnspan=5, padx=5, pady=5)
@@ -114,7 +117,7 @@ class App(tk.Tk):
         finally:
             self.context_menu.grab_release()
 
-    def draw_events_list(self, event=None):
+    def create_events_list(self):
         colums = ("time", "title", "priority")
         self.tree = ttk.Treeview(self, columns=colums, show="headings", selectmode="browse")
 
@@ -131,6 +134,25 @@ class App(tk.Tk):
 
         self.tree.grid(row=0, column=9, rowspan=5, columnspan=5, padx=5, pady=5)
         scrollbar.grid(row=0, column=15, rowspan=5, pady=5)
+
+    def clear_tree(self):
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+        print("DEBUG: Удалены элементы в дереве")
+
+    def update_events_list(self, event=None):
+        print("DEBUG: Вызвана функция update_events_list")
+
+        self.clear_tree()
+
+        self.selected_date = self.calendar.get_date()
+
+        events_on_day = [e for e in self.events_list if e["date"] == self.selected_date]
+        print("DEBUG: Составлен список событий. Длинна:", len(events_on_day))
+
+        for e in events_on_day:
+            self.tree.insert("", tk.END, values=(e["time"], e["title"], e["priority"]))
+        print("DEBUG: Дерево заполнено")
 
     def prev_month(self):
         self.current_month -= 1
@@ -179,3 +201,5 @@ class App(tk.Tk):
 
         self.events_list.remove(events_on_day[0])
         Storage.save_events(self.events_list)
+
+        self.clear_tree()

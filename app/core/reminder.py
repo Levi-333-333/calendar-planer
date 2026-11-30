@@ -69,6 +69,14 @@ class Reminder:
                 if not self.next_check or (self._parse_datetime(event) < self._parse_datetime(self.next_check)):
                     self.next_check = event
 
+    def sync_events(self, events_list: list[dict[str, Any]]):
+        with self._lock:
+            self.events_list = [e for e in events_list if not e.get("is_reminded", False)]
+            self._find_next_check()
+
+        if self._is_started and (not self._thread or not self._thread.is_alive()):
+            self._start_thread()
+
     def add_event(self, event: dict[str, Any]):
         if not event["is_reminded"] == False:
             return

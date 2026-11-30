@@ -201,7 +201,7 @@ class App(tk.Tk):
             self.events_list[index] = new_data
 
         Storage.save_events(self.events_list)
-        self.reminder.add_event(new_data)
+        self.reminder.sync_events(new_data)
         self.draw_window()
 
     def add_event(self):
@@ -227,5 +227,6 @@ class App(tk.Tk):
 
         self.events_list.remove(events_on_day[0])
         Storage.save_events(self.events_list)
+        self.reminder.sync_events(self.events_list)
 
         self.clear_tree()

@@ -44,6 +44,7 @@ class Reminder:
         self.events_list = [e for e in events_list if e["is_reminded"] ==  False]
         self.on_remind = on_remind
         self.interval = interval
+        #self.old_data: dict[str, Any] = {}
         self.next_check: dict[str, Any] = {}
 
         self._lock = threading.Lock()
@@ -121,6 +122,6 @@ class Reminder:
                     self._find_next_check()
 
                 # Вызываем callback вне блокировки, чтобы не заморозить добавление новых событий
-                self.on_remind(triggered_event)
+                self.on_remind(triggered_event, self.next_check)
             else:
                 self._stop_event.wait(self.interval)

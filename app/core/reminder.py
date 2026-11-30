@@ -38,7 +38,7 @@ class Reminder:
     def __init__(
         self,
         events_list: list[dict[str, Any]],
-        on_remind: Callable[[dict[str, Any], dict[str, Any]], None],
+        on_remind: Callable[[dict[str, Any]], None],
         interval: float = 1.0,
     ):
         self.events_list = [e for e in events_list if e["is_reminded"] ==  False]
@@ -112,7 +112,6 @@ class Reminder:
         self._thread.start()
 
     def stop(self):
-        """Полностью останавливает фоновую проверку."""
         self._is_started = False
         self._stop_event.set()
 
@@ -129,6 +128,6 @@ class Reminder:
                     self._find_next_check()
 
                 # Вызываем callback вне блокировки, чтобы не заморозить добавление новых событий
-                self.on_remind(triggered_event, self.next_check)
+                self.on_remind(triggered_event)
             else:
                 self._stop_event.wait(self.interval)

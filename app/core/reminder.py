@@ -38,13 +38,12 @@ class Reminder:
     def __init__(
         self,
         events_list: list[dict[str, Any]],
-        on_remind: Callable[[dict[str, Any]], None],
+        on_remind: Callable[[dict[str, Any], dict[str, Any]], None],
         interval: float = 1.0,
     ):
         self.events_list = [e for e in events_list if e["is_reminded"] ==  False]
         self.on_remind = on_remind
         self.interval = interval
-        #self.old_data: dict[str, Any] = {}
         self.next_check: dict[str, Any] = {}
 
         self._lock = threading.Lock()

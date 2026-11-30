@@ -186,12 +186,12 @@ class App(tk.Tk):
             self.current_year += 1
         self.draw_window()
 
-    def on_remind(self, event: dict):
-        self.after(0, lambda: self.handle_remind(event))
+    def on_remind(self, event: dict, old_data: dict):
+        self.after(0, lambda: self.handle_remind(event, old_data))
 
-    def handle_remind(self, event: dict):
-        self.on_event_save(event, None)
-        messagebox.showinfo("Напоминание", f"Не забудьте про событие {event["title"]} в {event["time"]}!")
+    def handle_remind(self, event: dict, old_data: dict):
+        self.on_event_save(event, old_data)
+        messagebox.showinfo(f"Напоминание уровня {event["priority"]}", f"Не забудьте про событие {event["title"]} в {event["time"]}!")
 
     def on_event_save(self, new_data, old_data):
         if old_data is None:

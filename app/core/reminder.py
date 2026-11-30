@@ -38,7 +38,7 @@ class Reminder:
     def __init__(
         self,
         events_list: list[dict[str, Any]],
-        on_remind: Callable[[dict[str, Any]], None],
+        on_remind: Callable[[dict[str, Any], dict[str, Any]], None],
         interval: float = 1.0,
     ):
         self.events_list = [e for e in events_list if e["is_reminded"] ==  False]
@@ -124,10 +124,11 @@ class Reminder:
             if self.remind():
                 with self._lock:
                     triggered_event = self.next_check
+                    old_data = self.next_check
                     triggered_event["is_reminded"] = True
                     self._find_next_check()
 
                 # Вызываем callback вне блокировки, чтобы не заморозить добавление новых событий
-                self.on_remind(triggered_event)
+                self.on_remind(triggered_event, old_data)
             else:
                 self._stop_event.wait(self.interval)

@@ -1,33 +1,3 @@
-"""
-from datetime import datetime
-from typing import Any
-
-
-class Reminder:
-    def __init__(self, events_list):
-        self.events_list = [e for e in events_list if e["is_reminded"] == False]
-        self.next_check: dict[str, Any] = {}
-
-        self._find_next_check()
-
-    def _shorter_time(self,
-                      first: dict,
-                      second: dict) -> bool:
-        return datetime.strptime(first["time"], "%H:%M").time() < datetime.strptime(second["time"], "%H:%M").time()
-
-    def _find_next_check(self):
-        self.next_check = {}
-        for event in self.events_list:
-            if self.next_check == {}:
-                self.next_check = event
-                continue
-            if self._shorter_time(event, self.next_check):
-                self.next_check = event
-
-    def remind(self) -> bool:
-        return datetime.now().time() >= datetime.strptime(self.next_check["time"], "%H:%M").time()
-"""
-
 from datetime import datetime
 import threading
 from typing import Any, Callable, Optional

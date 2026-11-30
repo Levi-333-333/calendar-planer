@@ -159,7 +159,7 @@ class App(tk.Tk):
 
         self.selected_date = self.calendar.get_date()
 
-        events_on_day = [e for e in self.events_list if e["date"] == self.selected_date and self.entry_var.get() in e["title"]]
+        events_on_day = [e for e in self.events_list if e["date"] == self.selected_date and self.entry_var.get().lower() in e["title"].lower()]
         print("DEBUG: Составлен список событий. Длинна:", len(events_on_day))
 
         for e in events_on_day:

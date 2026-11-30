@@ -20,11 +20,13 @@ class App(tk.Tk):
         self.events_list = Storage.load_events()
         self.selected_date = None
         self.reminder = Reminder(self.events_list, self.on_remind)
+        self.entry_var = tk.StringVar()
 
         self.context_menu = self.init_context_menu()
         self.create_events_list()
         self.draw_window()
         self.reminder.start()
+        self.entry_var.trace_add('write', self.on_entry_changed)
 
     def draw_window(self):
         if self.calendar is not None:
@@ -62,11 +64,14 @@ class App(tk.Tk):
         prev_month_button = tk.Button(self, text="<", command=self.prev_month)
         next_month_button = tk.Button(self, text=">", command=self.next_month)
 
+        self.search_bar = ttk.Entry(self, textvariable=self.entry_var)
+
         self.clear_tree()
 
         prev_month_button.grid(row=0, column=1, padx=5, pady=5)
         self.calendar.grid(row=0, column=2, rowspan=5, columnspan=5, padx=5, pady=5)
         next_month_button.grid(row=0, column=8, padx=5, pady=5)
+        self.search_bar.grid(row=0, column=9, columnspan=5, padx=5, pady=5, sticky="nsew")
 
     def init_context_menu(self) -> tk.Menu:
         context_menu = tk.Menu(self, tearoff=0)
@@ -139,8 +144,8 @@ class App(tk.Tk):
         scrollbar = ttk.Scrollbar(self, orient=tk.VERTICAL, command=self.tree.yview)
         self.tree.configure(yscroll=scrollbar.set)
 
-        self.tree.grid(row=0, column=9, rowspan=5, columnspan=5, padx=5, pady=5)
-        scrollbar.grid(row=0, column=15, rowspan=5, pady=5)
+        self.tree.grid(row=1, column=9, rowspan=4, columnspan=5, padx=5, pady=5)
+        scrollbar.grid(row=1, column=15, rowspan=4, pady=5)
 
     def clear_tree(self):
         for item in self.tree.get_children():
@@ -169,6 +174,7 @@ class App(tk.Tk):
                     self.calendar.calevent_create(date_obj, "", tags=tag_name)
             except ValueError:
                 print("DEBUG: Не удалось распарсить дату:", date_str)
+
         print("DEBUG: Вызвана colloring_events")
         self.calendar.tag_config("low_event", background=config.GREEN, foreground="#000000")
         self.calendar.tag_config("medium_event", background=config.YELLOW, foreground="#000000")
@@ -202,6 +208,9 @@ class App(tk.Tk):
     def handle_remind(self, event: dict, old_data: dict):
         self.on_event_save(event, old_data)
         messagebox.showinfo(f"Напоминание уровня {event["priority"]}", f"Не забудьте про событие {event["title"]} в {event["time"]}!")
+
+    def on_entry_changed(self, *args):
+        print("DEBUG: Принял изменения из Entry")
 
     def on_event_save(self, new_data, old_data):
         if old_data is None:

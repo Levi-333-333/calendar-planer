@@ -159,7 +159,7 @@ class App(tk.Tk):
 
         self.selected_date = self.calendar.get_date()
 
-        events_on_day = [e for e in self.events_list if e["date"] == self.selected_date]
+        events_on_day = [e for e in self.events_list if e["date"] == self.selected_date and self.entry_var.get() in e["title"]]
         print("DEBUG: Составлен список событий. Длинна:", len(events_on_day))
 
         for e in events_on_day:
@@ -211,6 +211,7 @@ class App(tk.Tk):
 
     def on_entry_changed(self, *args):
         print("DEBUG: Принял изменения из Entry")
+        self.update_events_list()
 
     def on_event_save(self, new_data, old_data):
         if old_data is None:

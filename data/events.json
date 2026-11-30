@@ -102,5 +102,29 @@
         "title": "hype",
         "priority": "Medium",
         "is_reminded": true
+    },
+    {
+        "id": "ae4deb28-2812-4673-bc24-5785ce5a5629",
+        "date": "2026:12:21",
+        "time": "12:00",
+        "title": "День рождения у кошки разраба",
+        "priority": "High",
+        "is_reminded": false
+    },
+    {
+        "id": "e27840ce-ed25-4bbd-8543-c7bea215837c",
+        "date": "2026:12:07",
+        "time": "12:00",
+        "title": "Секретный день",
+        "priority": "High",
+        "is_reminded": false
+    },
+    {
+        "id": "7cd49110-d7e5-4e80-b849-8c3750d2ad0e",
+        "date": "2026:12:11",
+        "time": "09:00",
+        "title": "Экзамен по чему-то там",
+        "priority": "Low",
+        "is_reminded": false
     }
 ]

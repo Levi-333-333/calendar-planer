@@ -1,7 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from tkinter import filedialog
 from tkcalendar import Calendar
+from pathlib import Path
 import datetime
 from app import config
 from app.core import Storage, Reminder
@@ -27,6 +29,7 @@ class App(tk.Tk):
         self.draw_window()
         self.reminder.start()
         self.entry_var.trace_add('write', self.on_entry_changed)
+        self.create_menu()
 
     def draw_window(self):
         if self.calendar is not None:
@@ -165,6 +168,24 @@ class App(tk.Tk):
         for e in events_on_day:
             self.tree.insert("", tk.END, values=(e["time"], e["title"], e["priority"]))
         print("DEBUG: Дерево заполнено")
+
+    def create_menu(self):
+        main_menu = tk.Menu(self)
+        self.config(menu=main_menu)
+
+        file_menu = tk.Menu(main_menu, tearoff=0)
+        main_menu.add_cascade(label="Файл", menu=file_menu)
+
+        export_menu = tk.Menu(file_menu)
+        file_menu.add_cascade(label="Экспортировать как ...", menu=export_menu)
+
+        export_menu.add_command(label=".txt", command=lambda: self.export(Storage.export_to_txt))
+
+    def export(self, export_func):
+        file_path = filedialog.askdirectory(title="Выберите папку для сохранения", initialdir=(Path(__file__).resolve().parents[2] / "data"))
+        if not file_path:
+            return
+        export_func(f"{self.current_year}:{self.current_month:02d}", file_path)
 
     def colloring_events(self):
         def colloring(arr: set, tag_name: str):

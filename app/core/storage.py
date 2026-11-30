@@ -1,5 +1,5 @@
 from app.config import FILE_PATH
-from .event import Event
+from pathlib import Path
 import json
 
 class Storage:
@@ -27,9 +27,8 @@ class Storage:
 
         year = date[:4]
         month = date[5:7]
-        filename = f"{file_path}schedule_{year}_{month}.txt"
+        filename = Path(file_path) / f"schedule_{year}_{month}.txt"
 
         with open(filename, 'w', encoding="utf-8") as outfile:
-            for event in events:
-                if event["date"][:7] == date[:7]:
-                    outfile.write(str_to_write(event) + "\n")
+            for event in month_events:
+                outfile.write(str_to_write(event) + "\n")

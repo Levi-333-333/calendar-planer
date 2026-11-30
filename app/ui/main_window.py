@@ -3,8 +3,10 @@ from tkinter import ttk
 from tkinter import messagebox
 from tkcalendar import Calendar
 import datetime
+from app import config
 from app.core import Storage, Reminder
 from .dialogs import EventDialog
+
 
 class App(tk.Tk):
     def __init__(self):
@@ -160,17 +162,25 @@ class App(tk.Tk):
         print("DEBUG: Дерево заполнено")
 
     def colloring_events(self):
+        def colloring(arr: set, tag_name: str):
+            try:
+                for date_str in arr:
+                    date_obj = datetime.datetime.strptime(date_str, "%Y:%m:%d").date()
+                    self.calendar.calevent_create(date_obj, "", tags=tag_name)
+            except ValueError:
+                print("DEBUG: Не удалось распарсить дату:", date_str)
         print("DEBUG: Вызвана colloring_events")
-        self.calendar.tag_config("has_event", background="#ADD8E6", foreground="#000000") # Временно, пока не сделаю разные цвета
+        self.calendar.tag_config("low_event", background=config.GREEN, foreground="#000000")
+        self.calendar.tag_config("medium_event", background=config.YELLOW, foreground="#000000")
+        self.calendar.tag_config("high_event", background=config.RED, foreground="#000000")
 
-        events_days = set(e["date"] for e in self.events_list)
+        low_events_days = set(e["date"] for e in self.events_list if e["priority"] == "Low")
+        medium_events_days = set(e["date"] for e in self.events_list if e["priority"] == "Medium")
+        high_events_days = set(e["date"] for e in self.events_list if e["priority"] == "High")
 
-        try:
-            for date_str in events_days:
-                date_obj = datetime.datetime.strptime(date_str, "%Y:%m:%d").date()
-                self.calendar.calevent_create(date_obj, "", tags="has_event")
-        except ValueError:
-            print("DEBUG: Не удалось распарсить дату:", date_str)
+        colloring(low_events_days, "low_event")
+        colloring(medium_events_days, "medium_event")
+        colloring(high_events_days, "high_event")
 
     def prev_month(self):
         self.current_month -= 1

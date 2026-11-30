@@ -34,6 +34,7 @@ from typing import Any, Callable, Optional
 
 
 class Reminder:
+    DATETIME_FORMAT = "%Y:%m:%d %H:%M"
     def __init__(
         self,
         events_list: list[dict[str, Any]],
@@ -53,6 +54,9 @@ class Reminder:
         with self._lock:
             self._find_next_check()
 
+    def _parse_datetime(self, event: dict) -> datetime:
+        return datetime.strptime(f"{event['date']} {event['time']}", self.DATETIME_FORMAT)
+
     def _shorter_time(self, first: dict, second: dict) -> bool:
         t1 = datetime.strptime(first["time"], "%H:%M").time()
         t2 = datetime.strptime(second["time"], "%H:%M").time()
@@ -62,7 +66,7 @@ class Reminder:
         self.next_check = {}
         for event in self.events_list:
             if event["is_reminded"] == False:
-                if not self.next_check or self._shorter_time(event, self.next_check):
+                if not self.next_check or (self._parse_datetime(event) < self._parse_datetime(self.next_check)):
                     self.next_check = event
 
     def add_event(self, event: dict[str, Any]):
@@ -82,8 +86,8 @@ class Reminder:
         with self._lock:
             if not self.next_check:
                 return False
-            target_time = datetime.strptime(self.next_check["time"], "%H:%M").time()
-        return datetime.now().time() >= target_time
+            target_dt = self._parse_datetime(self.next_check)
+        return datetime.now() >= target_dt
 
     def start(self):
         self._is_started = True

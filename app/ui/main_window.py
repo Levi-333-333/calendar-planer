@@ -69,7 +69,7 @@ class App(tk.Tk):
 
         self.search_bar = ttk.Entry(self, textvariable=self.entry_var)
 
-        self.clear_tree()
+        self.update_events_list()
 
         prev_month_button.grid(row=0, column=1, padx=5, pady=5)
         self.calendar.grid(row=0, column=2, rowspan=5, columnspan=5, padx=5, pady=5)
@@ -270,4 +270,4 @@ class App(tk.Tk):
         Storage.save_events(self.events_list)
         self.reminder.sync_events(self.events_list)
 
-        self.clear_tree()
+        self.update_events_list()

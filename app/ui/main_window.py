@@ -51,6 +51,7 @@ class App(tk.Tk):
         self.calendar._r_year.pack_forget()
 
         self.calendar.bind("<<CalendarSelected>>", self.update_events_list)
+        self.calendar.bind("<<CalendarMonthChanged>>", self.on_month_update)
 
         # --- Привязка к каждому дню через _calendar ---
         print(f"DEBUG: _calendar содержит {len(self.calendar._calendar)} строк")
@@ -210,18 +211,14 @@ class App(tk.Tk):
         colloring(high_events_days, "high_event")
 
     def prev_month(self):
-        self.current_month -= 1
-        if self.current_month < 1:
-            self.current_month = 12
-            self.current_year -= 1
-        self.draw_window()
+        self.calendar._prev_month()
 
     def next_month(self):
-        self.current_month += 1
-        if self.current_month > 12:
-            self.current_month = 1
-            self.current_year += 1
-        self.draw_window()
+        self.calendar._next_month()
+
+    def on_month_update(self, event):
+        self.current_month = self.calendar.get_displayed_month
+        self.current_year = self.calendar.get_date[:4]
 
     def on_remind(self, event: dict, old_data: dict):
         self.after(0, lambda: self.handle_remind(event, old_data))
